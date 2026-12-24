@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harry Potter: Speaking Names — Dictionary, Trainer, Worksheets</title>
+<style>
+  :root {
+    --bg: #0f1220; --card: #1a1f36; --text: #e6e9f2; --muted: #a5adc7;
+    --accent: #7c5cff; --border: #2a3150;
+    --tr: #3b82f6; --cal: #22c55e; --sem: #f59e0b; --mix: #a855f7;
+    --ok: #22c55e; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(160deg, #0f1220, #1a1f36);
+    color: var(--text); line-height: 1.6; min-height: 100vh;
+  }
+  header {
+    padding: 20px 24px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 12px;
+    border-bottom: 1px solid var(--border); background: rgba(15,18,32,.92);
+    position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px);
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  header h1 span { color: var(--accent); }
+  .controls { display: flex; gap: 8px; align-items: center; }
+  .lang-switch { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .lang-switch button {
+    background: transparent; border: none; color: var(--muted);
+    padding: 5px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  .lang-switch button.active { background: var(--accent); color: #fff; }
+  nav { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  nav button {
+    background: transparent; border: none; color: var(--muted);
+    padding: 6px 14px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  nav button.active { background: var(--accent); color: #fff; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 80px; }
+  h2 { font-size: 24px; margin: 0 0 6px; color: #fff; }
+  .lead { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* DICTIONARY */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .toolbar input, .toolbar select {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 12px; border-radius: 9px; font-size: 14px; font-family: inherit;
+  }
+  .toolbar input { flex: 1; min-width: 180px; }
+  .count { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin: 10px 0;
+  }
+  .pair { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+  .orig { font-size: 18px; font-weight: 700; color: #fff; }
+  .arrow { color: var(--muted); }
+  .rus { font-size: 18px; font-weight: 700; color: #ffd166; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    color: #fff; text-transform: uppercase; letter-spacing: .4px; margin-left: auto;
+  }
+  .badge.tr { background: var(--tr); }
+  .badge.cal { background: var(--cal); color: #063; }
+  .badge.sem { background: var(--sem); color: #3a2400; }
+  .badge.mix { background: var(--mix); }
+  .card p { margin: 0; font-size: 14px; color: var(--text); }
+
+  /* TRAINER */
+  .trainer-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-top: 12px; }
+  .q-orig { font-size: 26px; font-weight: 800; color: #fff; text-align: center; margin: 10px 0 4px; }
+  .q-sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .options { grid-template-columns: 1fr; } }
+  .option {
+    background: #232a48; border: 2px solid var(--border); color: var(--text);
+    padding: 14px; border-radius: 10px; cursor: pointer; font-size: 14px; text-align: left;
+    transition: all .12s; font-family: inherit;
+  }
+  .option:hover { border-color: var(--accent); }
+  .option.correct { border-color: var(--ok); background: rgba(34,197,94,.15); }
+  .option.wrong { border-color: var(--bad); background: rgba(239,68,68,.15); }
+  .option:disabled { cursor: default; }
+  .feedback { margin-top: 16px; padding: 12px 16px; border-radius: 10px; font-size: 14px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(34,197,94,.12); border-left: 3px solid var(--ok); }
+  .feedback.bad { background: rgba(239,68,68,.12); border-left: 3px solid var(--bad); }
+  .trainer-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 10px; flex-wrap: wrap; }
+  .score { color: var(--muted); font-size: 14px; }
+  .btn {
+    background: var(--accent); color: #fff; border: none; padding: 10px 18px;
+    border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 14px; font-family: inherit;
+  }
+  .btn:hover { opacity: .9; }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+  /* WORKSHEET */
+  .ws-controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .ws-controls select, .ws-controls input {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 9px; font-size: 14px; font-family: inherit;
+  }
+  .ws-preview {
+    background: #fff; color: #111; border-radius: 12px; padding: 24px;
+    font-family: "Times New Roman", serif; line-height: 1.5;
+  }
+  .ws-preview h3 { margin: 0 0 6px; font-size: 20px; text-align: center; }
+  .ws-preview .ws-meta { text-align: center; font-size: 13px; color: #555; margin-bottom: 18px; }
+  .ws-preview table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .ws-preview td, .ws-preview th { border: 1px solid #333; padding: 6px 8px; }
+  .ws-preview th { background: #eee; text-align: left; }
+  .ws-preview .blank { color: #999; }
+  .ws-preview ol { padding-left: 20px; }
+  .ws-preview .task { margin: 16px 0 6px; font-weight: 700; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; border-top: 1px solid var(--border); }
+  @media print {
+    body { background: #fff; color: #111; }
+    header, nav, footer, .ws-controls, .toolbar, .trainer-box, .section:not(#ws) { display: none !important; }
+    .ws-preview { padding: 0; }
+    .section#ws { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧙 <span data-ru>Говорящие имена Гарри Поттера</span><span data-en>Harry Potter Speaking Names</span></h1>
+  <div class="controls">
+    <nav>
+      <button id="nav-dict" class="active" onclick="showSection('dict')"><span data-ru>Словарь</span><span data-en>Dictionary</span></button>
+      <button id="nav-train" onclick="showSection('train')"><span data-ru>Тренажёр</span><span data-en>Trainer</span></button>
+      <button id="nav-ws" onclick="showSection('ws')"><span data-ru>Для учителя</span><span data-en>For Teacher</span></button>
+    </nav>
+    <div class="lang-switch">
+      <button id="btn-ru" class="active" onclick="setLang('ru')">RU</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ DICTIONARY ============ -->
+<section id="dict" class="section active">
+  <h2 data-ru>Словарь говорящих имён</h2>
+  <h2 data-en>Dictionary of Speaking Names</h2>
+  <p class="lead" data-ru>Поиск по оригиналу или переводу, фильтр по способу перевода.</p>
+  <p class="lead" data-en>Search by original or translation, filter by translation method.</p>
+
+  <div class="toolbar">
+    <input id="search" type="text" placeholder="🔍 Search..." oninput="renderDict()">
+    <select id="filter" onchange="renderDict()">
+      <option value="all" data-ru="Все способы" data-en="All methods">Все способы</option>
+      <option value="tr" data-ru="Транскрипция" data-en="Transcription">Транскрипция</option>
+      <option value="cal" data-ru="Калькирование" data-en="Calque">Калькирование</option>
+      <option value="sem" data-ru="Смысловой" data-en="Semantic">Смысловой</option>
+      <option value="mix" data-ru="Смешанный" data-en="Mixed">Смешанный</option>
+    </select>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="dict-list"></div>
+</section>
+
+<!-- ============ TRAINER ============ -->
+<section id="train" class="section">
+  <h2 data-ru>Тренажёр</h2>
+  <h2 data-en>Trainer</h2>
+  <p class="lead" data-ru>Угадайте способ перевода имени. Правильный ответ — с объяснением.</p>
+  <p class="lead" data-en>Guess the translation method. Correct answer comes with an explanation.</p>
+
+  <div class="trainer-box" id="trainer-box">
+    <div class="q-orig" id="q-orig">—</div>
+    <div class="q-sub" id="q-sub"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="trainer-bar">
+      <span class="score" id="score"></span>
+      <button class="btn" id="next-btn" onclick="nextQuestion()" style="display:none">
+        <span data-ru>Следующий вопрос →</span><span data-en>Next question →</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORKSHEET ============ -->
+<section id="ws" class="section">
+  <h2 data-ru>Генератор рабочих листов</h2>
+  <h2 data-en>Worksheet Generator</h2>
+  <p class="lead" data-ru>Выберите количество заданий — получите готовый лист для печати.</p>
+  <p class="lead" data-en>Choose the number of tasks — get a printable worksheet.</p>
+
+  <div class="ws-controls">
+    <label><span data-ru>Заданий:</span><span data-en>Tasks:</span>
+      <select id="ws-count">
+        <option value="6">6</option>
+        <option value="8" selected>8</option>
+        <option value="10">10</option>
+        <option value="12">12</option>
+      </select>
+    </label>
+    <label><span data-ru>Тип:</span><span data-en>Type:</span>
+      <select id="ws-type">
+        <option value="match" data-ru="Соотнести оригинал и перевод" data-en="Match original and translation">Соотнести</option>
+        <option value="method" data-ru="Определить способ перевода" data-en="Identify the translation method">Определить способ</option>
+        <option value="both" data-ru="Смешанный" data-en="Mixed">Смешанный</option>
+      </select>
+    </label>
+    <button class="btn" onclick="buildWorksheet()"><span data-ru>Сгенерировать</span><span data-en>Generate</span></button>
+    <button class="btn ghost" onclick="window.print()"><span data-ru>🖨 Печать / PDF</span><span data-en>🖨 Print / PDF</span></button>
+  </div>
+
+  <div class="ws-preview" id="ws-preview">
+    <h3 data-ru>Рабочий лист</h3>
+    <h3 data-en>Worksheet</h3>
+    <p class="ws-meta" data-ru>Нажмите «Сгенерировать», чтобы получить задания.</p>
+    <p class="ws-meta" data-en>Click "Generate" to get the tasks.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span data-ru>Индивидуальный проект · Джалялетдинов Рамазан · 10 Ж · 2026/2027</span>
+  <span data-en>Individual Project · Ramazan Dzhalyaletdinov · 10 Zh · 2026/2027</span>
+</footer>
+
+<script>
+// ============ DATA ============
+const DATA = [
+  { orig: "Severus Snape", rus: "Северус Снегг", method: "mix",
+    ru: "Severus — от лат. «строгий»; Snape — от snake (змея) и to snap. Имя транскрибировано, фамилия собрана с корнем «снег» (холодность).",
+    en: "Severus from Latin 'strict'; Snape from snake and to snap. First name transcribed, surname built with 'sneg' (snow) — coldness." },
+  { orig: "Draco Malfoy", rus: "Драко Малфой", method: "mix",
+    ru: "Draco — лат. «дракон» (гордый нрав); Malfoy — фр. mal foi «нечестность». Драко — транскрипция, «мал» в Малфой сохраняет негативный оттенок.",
+    en: "Draco — Latin 'dragon' (proud nature); Malfoy — French mal foi 'dishonesty'. Draco transcribed, 'mal' keeps the negative tone." },
+  { orig: "Albus Dumbledore", rus: "Альбус Дамблдор", method: "tr",
+    ru: "Albus — лат. «белый» (мудрость); Dumbledore — староангл. «шмель». Чистая транскрипция: смысл потерян, звучание сохранено.",
+    en: "Albus — Latin 'white' (wisdom); Dumbledore — Old English 'bumblebee'. Pure transcription: meaning lost, sound preserved." },
+  { orig: "Voldemort", rus: "Волан-де-Морт", method: "mix",
+    ru: "Vol de mort — фр. «полёт смерти». Vol → «Волан» (намёк на полёт), mort → «Морт» (смерть). Смешанный тип.",
+    en: "Vol de mort — French 'flight of death'. Vol → 'Volan' (flight hint), mort → 'Mort' (death). Mixed method." },
+  { orig: "Muggle", rus: "Магл", method: "sem",
+    ru: "От mug — «простофиля». Придуман неологизм «магл»: понятно детям и не оскорбительно.",
+    en: "From mug — 'simpleton'. Neologism 'магл' coined: clear for children, not offensive." },
+  { orig: "Hogwarts", rus: "Хогвартс", method: "tr",
+    ru: "Оригинал — «бородавка». Закрепилась транскрипция; смысловой перевод звучал бы абсурдно.",
+    en: "Original — 'wart'. Transcription took root; a semantic translation would sound absurd." },
+  { orig: "Quidditch", rus: "Квиддич", method: "tr",
+    ru: "Транскрипция, звуковой облик сохранён полностью.",
+    en: "Transcription, sound fully preserved." },
+  { orig: "Golden Snitch", rus: "Золотой Снитч", method: "mix",
+    ru: "Golden → «Золотой» (буквально), Snitch → «Снитч» (транскрипция). Оттенок «стукач» потерян.",
+    en: "Golden → 'Золотой' (literal), Snitch → 'Снитч' (transcription). The 'informant' nuance is lost." },
+  { orig: "Sorting Hat", rus: "Распределяющая шляпа", method: "cal",
+    ru: "Калькирование: Sorting (распределяющая) + Hat (шляпа).",
+    en: "Calque: Sorting + Hat." },
+  { orig: "Expecto Patronum", rus: "Expecto Patronum (без перевода)", method: "tr",
+    ru: "Латынь/псевдолатынь. В дубляже оставлено без перевода — ощущение тайного знания.",
+    en: "Latin/pseudo-Latin. Left untranslated in the dub — sense of secret knowledge." },
+  { orig: "Wingardium Leviosa", rus: "Wingardium Leviosa (без перевода)", method: "tr",
+    ru: "Оставлено без перевода, звучит как в оригинале.",
+    en: "Left untranslated, sounds as in the original." },
+  { orig: "Avada Kedavra", rus: "Авада Кедавра", method: "tr",
+    ru: "Транскрипция латинского заклинания.",
+    en: "Transcription of the Latin spell." },
+  { orig: "Hermione Granger", rus: "Гермиона Грейнджер", method: "tr",
+    ru: "Транскрипция. Имя не «говорящее» в строгом смысле, но важно для контекста.",
+    en: "Transcription. Not strictly a 'speaking' name, but important for context." },
+  { orig: "Rubeus Hagrid", rus: "Рубеус Хагрид", method: "tr",
+    ru: "Rubeus — лат. «красный» (румяный); Hagrid — возможно, от hag (ведьма) + ridden. Транскрипция.",
+    en: "Rubeus — Latin 'red' (ruddy); Hagrid — possibly hag + ridden. Transcription." },
+  { orig: "Remus Lupin", rus: "Ремус Люпин", method: "sem",
+    ru: "Remus — брат Ромула (волчица); Lupin — лат. lupus «волк». Смысл сохранён через корни.",
+    en: "Remus — brother of Romulus (she-wolf); Lupin — Latin lupus 'wolf'. Meaning preserved through roots." },
+  { orig: "Sirius Black", rus: "Сириус Блэк", method: "tr",
+    ru: "Sirius — звезда; Black — «чёрный» (пёс). Транскрипция + буквальный перевод фамилии.",
+    en: "Sirius — a star; Black — 'black' (dog). Transcription + literal surname." },
+  { orig: "Peter Pettigrew", rus: "Питер Петтигрю", method: "tr",
+    ru: "Pettigrew — «мелкий воришка»; отсылка к крысе. Транскрипция.",
+    en: "Pettigrew — 'petty thief'; a hint at the rat. Transcription." },
+  { orig: "Neville Longbottom", rus: "Невилл Долгопупс", method: "mix",
+    ru: "Longbottom — «длинный низ». В русском — «Долгопупс» (калька с адаптацией).",
+    en: "Longbottom — 'long bottom'. Russian 'Долгопупс' — calque with adaptation." },
+  { orig: "Luna Lovegood", rus: "Луна Лавгуд", method: "mix",
+    ru: "Luna — «луна»; Lovegood — «любящая добро». Транскрипция + калька.",
+    en: "Luna — 'moon'; Lovegood — 'loving good'. Transcription + calque." },
+  { orig: "Dolores Umbridge", rus: "Долорес Амбридж", method: "mix",
+    ru: "Dolores — лат. «скорбь»; Umbridge — от umbrage «обида». Транскрипция + созвучие.",
+    en: "Dolores — Latin 'sorrow'; Umbridge — from umbrage. Transcription + sound echo." }
+];
+
+const METHOD_LABEL = {
+  tr:  { ru: "Транскрипция", en: "Transcription" },
+  cal: { ru: "Калькирование", en: "Calque" },
+  sem: { ru: "Смысловой", en: "Semantic" },
+  mix: { ru: "Смешанный", en: "Mixed" }
+};
+
+let lang = 'ru';
+let currentQuestion = null;
+let score = { correct: 0, total: 0 };
+let answered = false;
+
+// ============ LANG ============
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('[data-ru]').forEach(el => el.style.display = l === 'ru' ? '' : 'none');
+  document.querySelectorAll('[data-en]').forEach(el => el.style.display = l === 'en' ? '' : 'none');
+  document.getElementById('btn-ru').classList.toggle('active', l === 'ru');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.documentElement.lang = l;
+  renderDict();
+  if (currentQuestion && !answered) renderQuestion();
+  updateScore();
+}
+function t(ru, en) { return lang === 'ru' ? ru : en; }
+
+// ============ NAV ============
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + id).classList.add('active');
+  if (id === 'train' && !currentQuestion) nextQuestion();
+}
+
+// ============ DICTIONARY ============
+function renderDict() {
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const f = document.getElementById('filter').value;
+  const list = DATA.filter(d => {
+    const matchQ = d.orig.toLowerCase().includes(q) || d.rus.toLowerCase().includes(q);
+    const matchF = f === 'all' || d.method === f;
+    return matchQ && matchF;
+  });
+  document.getElementById('count').textContent = t(
+    `Найдено: ${list.length} из ${DATA.length}`,
+    `Found: ${list.length} of ${DATA.length}`
+  );
+  const container = document.getElementById('dict-list');
+  container.innerHTML = list.map(d => `
+    <div class="card">
+      <div class="pair">
+        <span class="orig">${d.orig}</span>
+        <span class="arrow">→</span>
+        <span class="rus">${d.rus}</span>
+        <span class="badge ${d.method}">${METHOD_LABEL[d.method][lang]}</span>
+      </div>
+      <p>${lang === 'ru' ? d.ru : d.en}</p>
+    </div>
+  `).join('') || `<p class="lead">${t('Ничего не найдено.', 'Nothing found.')}</p>`;
+}
+
+// ============ TRAINER ============
+function nextQuestion() {
+  answered = false;
+  const pool = DATA.filter(d => !currentQuestion || d.orig !== currentQuestion.orig);
+  currentQuestion = pool[Math.floor(Math.random() * pool.length)];
+  renderQuestion();
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function renderQuestion() {
+  document.getElementById('q-orig').textContent = currentQuestion.orig;
+  document.getElementById('q-sub').textContent = t(
+    'Какой способ перевода использован?',
+    'Which translation method was used?'
+  );
+  const opts = ['tr', 'cal', 'sem', 'mix'].sort(() => Math.random() - 0.5);
+  const box = document.getElementById('options');
+  box.innerHTML = opts.map(m =>
+    `<button class="option" data-m="${m}" onclick="answer('${m}')">${METHOD_LABEL[m][lang]}</button>`
+  ).join('');
+}
+
+function answer(m) {
+  if (answered) return;
+  answered = true;
+  const correct = currentQuestion.method;
+  document.querySelectorAll('.option').forEach(btn => {
+    btn.disabled = true;
+    if (btn.dataset.m === correct) btn.classList.add('correct');
+    if (btn.dataset.m === m && m !== correct) btn.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  if (m === correct) {
+    score.correct++;
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ ${t('Верно!', 'Correct!')} <b>${METHOD_LABEL[correct][lang]}</b>. ${lang === 'ru' ? currentQuestion.ru : currentQuestion.en}`;
+  } else {
+    fb.className = 'feedback show bad';
+    fb.innerHTML = `❌ ${t('Неверно. Правильно:', 'Wrong. Correct:')} <b>${METHOD_LABEL[correct][lang]}</b>. ${lang === 'ru' ? currentQuestion.ru : currentQuestion.en}`;
+  }
+  score.total++;
+  updateScore();
+  document.getElementById('next-btn').style.display = '';
+}
+
+function updateScore() {
+  document.getElementById('score').textContent = t(
+    `Счёт: ${score.correct} / ${score.total}`,
+    `Score: ${score.correct} / ${score.total}`
+  );
+}
+
+// ============ WORKSHEET ============
+function shuffle(a) { return a.slice().sort(() => Math.random() - 0.5); }
+
+function buildWorksheet() {
+  const count = parseInt(document.getElementById('ws-count').value);
+  const type = document.getElementById('ws-type').value;
+  const pool = shuffle(DATA).slice(0, count);
+  const preview = document.getElementById('ws-preview');
+  let html = `<h3>${t('Рабочий лист: говорящие имена Гарри Поттера', 'Worksheet: Harry Potter Speaking Names')}</h3>`;
+  html += `<p class="ws-meta">${t('Имя: ____________________  Класс: ______  Дата: ______', 'Name: ____________________  Class: ______  Date: ______')}</p>`;
+
+  if (type === 'match' || type === 'both') {
+    const left = shuffle(pool);
+    const right = shuffle(pool);
+    html += `<div class="task">${t('Задание 1. Соотнесите оригинал и перевод.', 'Task 1. Match the original and the translation.')}</div>`;
+    html += `<table><tr><th>№</th><th>${t('Оригинал', 'Original')}</th><th>№</th><th>${t('Перевод', 'Translation')}</th></tr>`;
+    for (let i = 0; i < left.length; i++) {
+      html += `<tr><td>${i + 1}</td><td>${left[i].orig}</td><td>${String.fromCharCode(65 + i)}</td><td>${right[i].rus}</td></tr>`;
+    }
+    html += `</table>`;
+  }
+
+  if (type === 'method' || type === 'both') {
+    html += `<div class="task">${t('Задание 2. Определите способ перевода.', 'Task 2. Identify the translation method.')}</div>`;
+    html += `<table><tr><th>${t('Оригинал', 'Original')}</th><th>${t('Перевод', 'Translation')}</th><th>${t('Способ', 'Method')}</th></tr>`;
+    pool.forEach(d => {
+      html += `<tr><td>${d.orig}</td><td>${d.rus}</td><td class="blank">________________</td></tr>`;
+    });
+    html += `</table>`;
+    html += `<p style="font-size:13px;color:#555">${t('Варианты: транскрипция, калькирование, смысловой перевод, смешанный тип.', 'Options: transcription, calque, semantic translation, mixed type.')}</p>`;
+  }
+
+  html += `<div class="task">${t('Задание 3. Объясните, что означает одно из имён (на выбор).', 'Task 3. Explain the meaning of one name (of your choice).')}</div>`;
+  html += `<p style="border-bottom:1px solid #333;height:40px"></p><p style="border-bottom:1px solid #333;height:40px"></p>`;
+
+  preview.innerHTML = html;
+}
+
+// ============ INIT ============
+renderDict();
+updateScore();
+buildWorksheet();
+</script>
+
+</body>
+</html>
